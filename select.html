@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>File Management System</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0078d4">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FileManager">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(function() {});
+    }
+  </script>
+</head>
+<body class="login-page">
+  <div class="login-container" style="width:440px;">
+    <div class="login-icon">&#128451;</div>
+    <h1>File Management System</h1>
+    <p class="subtitle">Choose your edition to continue</p>
+    <div class="edition-buttons">
+      <button class="edition-btn enterprise-btn" id="enterprise-btn">
+        <div class="edition-icon">&#127970;</div>
+        <div class="edition-info">
+          <span class="edition-name">Enterprise Edition</span>
+          <span class="edition-desc">Department-based file management with role-based permissions</span>
+        </div>
+      </button>
+      <button class="edition-btn personal-btn" id="personal-btn">
+        <div class="edition-icon">&#128100;</div>
+        <div class="edition-info">
+          <span class="edition-name">Personal Edition</span>
+          <span class="edition-desc">Personal file management with custom folders and full access</span>
+        </div>
+      </button>
+    </div>
+    <div class="mobile-link-section">
+      <span style="font-size:11px;color:var(--color-text-secondary);">On a phone?</span>
+      <a href="mobile-login.html" style="font-size:11px;color:var(--color-primary);">Open Mobile Version</a>
+    </div>
+  </div>
+
+  <script type="module">
+    import { isLoggedIn, getSession } from './js/auth.js';
+
+    var session = getSession();
+    if (session) {
+      window.location.href = 'main.html';
+    }
+
+    document.getElementById('enterprise-btn').addEventListener('click', function() {
+      window.location.href = 'index.html';
+    });
+
+    document.getElementById('personal-btn').addEventListener('click', function() {
+      window.location.href = 'personal-login.html';
+    });
+  </script>
+</body>
+</html>

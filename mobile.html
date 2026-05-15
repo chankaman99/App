@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <title>FileManager</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0078d4">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FileManager">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/mobile.css">
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(function() {});
+    }
+  </script>
+</head>
+<body class="mobile-app">
+  <header class="mobile-header">
+    <span class="mobile-title">FileManager</span>
+    <span class="mobile-user" id="mobile-user-info"></span>
+    <button id="mobile-logout-btn" class="mobile-header-btn">Exit</button>
+  </header>
+
+  <nav class="mobile-tabs">
+    <button class="mobile-tab active" id="tab-files">Files</button>
+    <button class="mobile-tab" id="tab-notify">Notify</button>
+    <button class="mobile-tab" id="tab-cal">Calendar</button>
+  </nav>
+
+  <!-- Files Panel -->
+  <div class="mobile-panel show" id="panel-files">
+    <div class="mobile-panel-toolbar">
+      <button id="mobile-new-dept-btn" class="mobile-toolbar-btn">+ Folder</button>
+      <button id="mobile-upload-btn" class="mobile-toolbar-btn primary">+ Upload</button>
+      <input type="file" id="mobile-file-input" hidden>
+    </div>
+    <div class="mobile-file-tree" id="mobile-file-tree"></div>
+  </div>
+
+  <!-- Notify Panel -->
+  <div class="mobile-panel" id="panel-notify">
+    <div class="mobile-notify-header">
+      <span>Upcoming Events</span>
+      <span style="font-size:11px;color:#999;">Next 5 scheduled items</span>
+    </div>
+    <div class="mobile-notify-list" id="mobile-notify-list"></div>
+  </div>
+
+  <!-- Calendar Panel -->
+  <div class="mobile-panel" id="panel-cal">
+    <div class="mobile-cal-container" id="mobile-cal-container"></div>
+    <div class="mobile-cal-actions">
+      <button id="mobile-cal-sync-btn" class="mobile-toolbar-btn primary">Sync to Device Calendar</button>
+    </div>
+  </div>
+
+  <!-- Permission Modal -->
+  <div class="mobile-modal" id="mobile-perm-modal">
+    <div class="mobile-modal-content">
+      <h3>Elevated Permissions</h3>
+      <form id="mobile-perm-form">
+        <input type="text" id="mobile-perm-user" placeholder="Username" required autocomplete="off">
+        <input type="password" id="mobile-perm-pass" placeholder="Password" required>
+        <div class="mobile-modal-btns">
+          <button type="button" id="mobile-perm-cancel">Cancel</button>
+          <button type="submit">Confirm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- New Dept Modal -->
+  <div class="mobile-modal" id="mobile-dept-modal">
+    <div class="mobile-modal-content">
+      <h3 id="mobile-dept-title">New Folder</h3>
+      <form id="mobile-dept-form">
+        <input type="text" id="mobile-dept-name" placeholder="Enter name" required autocomplete="off">
+        <div class="mobile-modal-btns">
+          <button type="button" id="mobile-dept-cancel">Cancel</button>
+          <button type="submit">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/mobile-app.js"></script>
+</body>
+</html>

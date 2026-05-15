@@ -1,0 +1,9 @@
+node_modules
+uploads
+*.db
+server.js
+debug-preview.js
+.git
+*.code-workspace
+package-lock.json
+capacitor-android

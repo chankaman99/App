@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Personal Edition - Login</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0078d4">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FileManager">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(function() {});
+    }
+  </script>
+</head>
+<body class="login-page">
+  <div class="login-container">
+    <div class="login-icon">&#128100;</div>
+    <h1>Personal Edition</h1>
+    <p class="subtitle">Sign in to access your personal file system</p>
+    <form id="login-form">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="Enter username" required autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter password" required>
+      </div>
+      <button type="submit" class="login-btn">Sign In</button>
+    </form>
+    <div class="error-message" id="login-error">Invalid username or password. Please try again.</div>
+    <div class="login-footer">
+      <button class="link-btn" id="change-password-btn">Change Password</button>
+      <button class="link-btn" id="back-btn">Back to Edition Selection</button>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div class="modal-overlay" id="pwd-modal">
+    <div class="modal-content" style="width:380px;">
+      <h3>Change Password</h3>
+      <form id="pwd-form">
+        <div class="form-group">
+          <label for="pwd-username">Username</label>
+          <input type="text" id="pwd-username" placeholder="Enter your username" required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="pwd-old">Current Password</label>
+          <input type="password" id="pwd-old" placeholder="Enter current password" required>
+        </div>
+        <div class="form-group">
+          <label for="pwd-new">New Password</label>
+          <input type="password" id="pwd-new" placeholder="Enter new password" required>
+        </div>
+        <div class="form-group">
+          <label for="pwd-confirm">Confirm New Password</label>
+          <input type="password" id="pwd-confirm" placeholder="Re-enter new password" required>
+        </div>
+        <div class="modal-error" id="pwd-error"></div>
+        <div class="modal-success" id="pwd-success">Password changed successfully!</div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="pwd-cancel">Cancel</button>
+          <button type="submit" class="btn-primary">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { login, isLoggedIn, getSession, changePassword } from './js/auth.js';
+
+    var session = getSession();
+    if (session && session.mode === 'personal') {
+      window.location.href = 'main.html';
+    } else if (session) {
+      localStorage.removeItem('fms_session');
+    }
+
+    var MODE = 'personal';
+
+    document.getElementById('login-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      var username = document.getElementById('username').value.trim();
+      var password = document.getElementById('password').value;
+      var errorEl = document.getElementById('login-error');
+
+      var result = login(username, password, MODE);
+      if (result.success) {
+        errorEl.classList.remove('show');
+        window.location.href = 'main.html';
+      } else {
+        errorEl.classList.add('show');
+      }
+    });
+
+    document.getElementById('back-btn').addEventListener('click', function() {
+      window.location.href = 'select.html';
+    });
+
+    var pwdModal = document.getElementById('pwd-modal');
+    document.getElementById('change-password-btn').addEventListener('click', function() {
+      document.getElementById('pwd-username').value = '';
+      document.getElementById('pwd-old').value = '';
+      document.getElementById('pwd-new').value = '';
+      document.getElementById('pwd-confirm').value = '';
+      document.getElementById('pwd-error').classList.remove('show');
+      document.getElementById('pwd-success').classList.remove('show');
+      pwdModal.classList.add('show');
+    });
+
+    document.getElementById('pwd-cancel').addEventListener('click', function() {
+      pwdModal.classList.remove('show');
+    });
+
+    document.getElementById('pwd-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      var username = document.getElementById('pwd-username').value.trim();
+      var oldPwd = document.getElementById('pwd-old').value;
+      var newPwd = document.getElementById('pwd-new').value;
+      var confirmPwd = document.getElementById('pwd-confirm').value;
+      var errorEl = document.getElementById('pwd-error');
+      var successEl = document.getElementById('pwd-success');
+
+      errorEl.classList.remove('show');
+      successEl.classList.remove('show');
+
+      if (!username) {
+        errorEl.textContent = 'Please enter your username.';
+        errorEl.classList.add('show');
+        return;
+      }
+
+      if (newPwd !== confirmPwd) {
+        errorEl.textContent = 'New passwords do not match.';
+        errorEl.classList.add('show');
+        return;
+      }
+
+      if (newPwd.length < 3) {
+        errorEl.textContent = 'New password must be at least 3 characters.';
+        errorEl.classList.add('show');
+        return;
+      }
+
+      if (changePassword(MODE, username, oldPwd, newPwd)) {
+        successEl.classList.add('show');
+        setTimeout(function() { pwdModal.classList.remove('show'); }, 1500);
+      } else {
+        errorEl.textContent = 'Invalid username or current password.';
+        errorEl.classList.add('show');
+      }
+    });
+  </script>
+</body>
+</html>

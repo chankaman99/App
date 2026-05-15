@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <title>FileManager - Login</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0078d4">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FileManager">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/mobile.css">
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(function() {});
+    }
+  </script>
+  <style>
+    .mobile-login-page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: linear-gradient(135deg, #1a3a5c, #2d6aa0, #1a3a5c);
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .mobile-login-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 28px 22px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.2);
+    }
+    .mobile-login-card h1 {
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .mobile-login-card .sub {
+      font-size: 12px;
+      color: #999;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .mobile-edition-tabs {
+      display: flex;
+      background: #f5f5f5;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    .mobile-edition-tab {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: none;
+      font-size: 13px;
+      font-weight: 500;
+      color: #666;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.15s;
+    }
+    .mobile-edition-tab.active {
+      background: #0078d4;
+      color: #fff;
+    }
+    .mobile-login-card input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #d1d1d1;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      font-family: inherit;
+    }
+    .mobile-login-card input:focus {
+      outline: none;
+      border-color: #0078d4;
+    }
+    .mobile-login-btn {
+      width: 100%;
+      padding: 12px;
+      background: #0078d4;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .mobile-login-error {
+      color: #dc2626;
+      font-size: 12px;
+      text-align: center;
+      margin-top: 10px;
+      display: none;
+    }
+    .mobile-login-error.show { display: block; }
+    .mobile-login-footer {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 11px;
+    }
+    .mobile-login-footer a {
+      color: #0078d4;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="mobile-login-page">
+  <div class="mobile-login-card">
+    <h1>FileManager</h1>
+    <p class="sub">Sign in to access your files</p>
+    <div class="mobile-edition-tabs">
+      <button class="mobile-edition-tab active" data-mode="enterprise">Enterprise</button>
+      <button class="mobile-edition-tab" data-mode="personal">Personal</button>
+    </div>
+    <form id="mobile-login-form">
+      <input type="text" id="ml-user" placeholder="Username" required autocomplete="off">
+      <input type="password" id="ml-pass" placeholder="Password" required>
+      <button type="submit" class="mobile-login-btn">Sign In</button>
+    </form>
+    <div class="mobile-login-error" id="ml-error">Invalid username or password.</div>
+  </div>
+
+  <script type="module">
+    import { login, isLoggedIn, getSession } from './js/auth.js';
+
+    var session = getSession();
+    if (session) {
+      window.location.href = 'mobile.html';
+    }
+
+    var mode = 'enterprise';
+    document.querySelectorAll('.mobile-edition-tab').forEach(function(tab) {
+      tab.addEventListener('click', function() {
+        document.querySelectorAll('.mobile-edition-tab').forEach(function(t) { t.classList.remove('active'); });
+        tab.classList.add('active');
+        mode = tab.dataset.mode;
+      });
+    });
+
+    document.getElementById('mobile-login-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      var u = document.getElementById('ml-user').value.trim();
+      var p = document.getElementById('ml-pass').value;
+      var err = document.getElementById('ml-error');
+      var result = login(u, p, mode);
+      if (result.success) {
+        err.classList.remove('show');
+        window.location.href = 'mobile.html';
+      } else {
+        err.classList.add('show');
+      }
+    });
+  </script>
+</body>
+</html>
